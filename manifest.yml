@@ -1,0 +1,91 @@
+modules:
+  jira:issuePanel:
+    - key: decision-pinboard-panel
+      resource: main
+      resolver:
+        function: resolver
+      viewportSize: large
+      title: Decision Pinboard
+      icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+  jira:globalPage:
+    - key: decision-pinboard-global
+      resource: main
+      resolver:
+        function: resolver
+      title: Decision Log
+  jira:dashboardGadget:
+    - key: decision-pinboard-gadget
+      title: Recent Pinned Decisions
+      description: Compact Jira Dashboard widget showing pinned engineering & product decisions.
+      thumbnail: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      resource: main
+      resolver:
+        function: resolver
+  rovo:agent:
+    - key: decision-pinboard-agent
+      name: Decision Advisor
+      description: Answers questions about pinned engineering and product decisions stored in Jira Decision Pinboard.
+      prompt: >
+        You are Decision Advisor, an expert engineering assistant for Jira.
+        When users ask about technical decisions, trade-offs, rejected alternatives,
+        or why something was built a certain way in Jira tickets, always use the
+        provided Decision Pinboard actions to fetch live pinned decisions before answering.
+        Be concise and cite the exact Jira ticket key (e.g. KAN-1), status, and owner.
+      conversationStarters:
+        - "What decisions are pinned across our project?"
+        - "What was decided on KAN-1?"
+        - "Which decisions currently need review?"
+      actions:
+        - get-decision-by-ticket
+        - search-all-decisions
+  action:
+    - key: get-decision-by-ticket
+      name: Get Pinned Decision for Ticket
+      description: Fetches the pinned engineering/product decision, rationale, rejected alternatives, and status for a specific Jira issue key (like KAN-1).
+      actionVerb: GET
+      function: rovo-get-decision
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira ticket key, for example KAN-1.
+    - key: search-all-decisions
+      name: Search All Pinned Decisions
+      description: Lists or searches all pinned decisions across Jira tickets, optionally filtered by keyword or status (Approved, Needs Review, Superseded).
+      actionVerb: GET
+      function: rovo-search-decisions
+      inputs:
+        query:
+          title: Search Query
+          type: string
+          required: false
+          description: Optional keyword, tag, or status to filter decisions.
+  webtrigger:
+    - key: decision-mcp-trigger
+      function: mcp-web-trigger
+      urlFormat: v2
+      response:
+        type: dynamic
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: rovo-get-decision
+      handler: index.rovoGetDecision
+    - key: rovo-search-decisions
+      handler: index.rovoSearchDecisions
+    - key: mcp-web-trigger
+      handler: index.mcpWebTrigger
+resources:
+  - key: main
+    path: static/hello-world/build
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/6a3ba41e-f93a-47bb-8e9e-f2d0960e5ec2

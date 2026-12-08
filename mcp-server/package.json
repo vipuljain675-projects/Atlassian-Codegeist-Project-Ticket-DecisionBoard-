@@ -1,0 +1,10 @@
+{
+  "name": "decision-pinboard-mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MCP server for Jira Decision Pinboard (connects VS Code / Cursor / Claude to live Forge KVS decisions)",
+  "main": "index.js",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  }
+}
